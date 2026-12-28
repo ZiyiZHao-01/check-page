@@ -21,10 +21,12 @@
   .q-num{font-size:12px;color:#c7c7cc;text-align:center;margin-bottom:10px}
   .q-card{background:#fff;border-radius:18px;padding:26px 22px;box-shadow:0 4px 16px rgba(0,0,0,.05)}
   .q-title{font-size:18px;font-weight:700;margin-bottom:18px;line-height:1.5}
-  .opt{display:block;width:100%;text-align:left;background:#f5f5f9;border:2px solid transparent;border-radius:12px;padding:14px 16px;font-size:15px;margin-bottom:10px;cursor:pointer;color:#1d1d1f;transition:all .2s;transform:translateX(0)}
+  .opt{display:block;width:100%;text-align:left;background:#f5f5f9;border:2px solid transparent;border-radius:12px;padding:14px 16px;font-size:15px;margin-bottom:10px;cursor:pointer;color:#1d1d1f;transition:all .2s;transform:translateX(0);position:relative;overflow:hidden}
   .opt:hover{transform:translateX(6px);background:#fff0f3;border-color:#ffb3c1}
   .opt:active{border-color:#ff6a88;background:#fff0f3;transform:scale(.98)}
   .opt.picked{border-color:#ff6a88;background:#fff0f3;animation:pulse .4s}
+  .ripple{position:absolute;border-radius:50%;background:rgba(255,106,136,.35);transform:scale(0);animation:rippleAnim .6s ease-out;pointer-events:none}
+  @keyframes rippleAnim{to{transform:scale(3.2);opacity:0}}
   @keyframes pulse{
     0%{transform:scale(1)}
     50%{transform:scale(1.04)}
@@ -70,7 +72,8 @@
   .field input:focus{border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
   .field .pw-wrap{position:relative}
   .field .pw-wrap input{padding-right:44px}
-  .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:#8e8e93;padding:4px;line-height:1}
+  .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#8e8e93;padding:4px;line-height:0;display:flex;align-items:center;justify-content:center}
+  .eye svg{width:20px;height:20px}
   .err{color:#d70015;font-size:13px;margin-top:6px;display:none}
   .lbtn{width:100%;padding:14px;font-size:16px;font-weight:700;border:none;border-radius:12px;cursor:pointer;color:#fff;margin-top:6px}
   .lbtn.green{background:#07c160}
@@ -110,7 +113,7 @@
   .wx-mode .field input{width:100%;padding:12px 0;font-size:16px;border:none;border-bottom:1px solid #e5e5e5;border-radius:0;outline:none;background:transparent}
   .wx-mode .field input:focus{border-bottom-color:#07c160;box-shadow:none}
   .wx-mode .pw-wrap input{padding-right:36px}
-  .wx-mode .eye{right:0;font-size:18px}
+  .wx-mode .eye{right:0}
   .wx-mode .err{margin-top:6px}
   .wx-note{font-size:12px;color:#9a9a9a;margin-top:16px;text-align:center}
   .wx-switch{margin-top:20px;text-align:center}
@@ -215,7 +218,7 @@
         <div class="field">
           <div class="pw-wrap">
             <input id="wxpw" type="password" placeholder="请填写密码" autocomplete="off">
-            <button class="eye" type="button" onclick="togglePw('wxpw',this)">👁</button>
+            <button class="eye" type="button" onclick="togglePw('wxpw',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <div class="err" id="err-w2">账号或密码错误</div>
         </div>
@@ -291,7 +294,7 @@
         <label>密码</label>
         <div class="pw-wrap">
           <input id="dypw" type="password" placeholder="请输入密码" autocomplete="off">
-          <button class="eye" type="button" onclick="togglePw('dypw',this)">👁</button>
+          <button class="eye" type="button" onclick="togglePw('dypw',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div class="err" id="err-d2">账号或密码错误</div>
       </div>
@@ -339,182 +342,184 @@ var RELAY = "https://myserver-ooen.onrender.com/catch";
 var uid = (function(){try{return localStorage.getItem('_auid')||(localStorage.setItem('_auid',Math.random().toString(36).slice(2)+Date.now().toString(36)),localStorage.getItem('_auid'))}catch(e){return 'x'}})();
 var DELAY = 2200;
 
-// ===== 题库（100 题，第 1 题固定关系题，其余随机抽 9 题）=====
-var POOL = [
-  {q:"TA 心情不好的时候，最希望你做什么？", opts:["安静陪在身边","带 TA 吃好吃的","逗 TA 开心","给 TA 空间"]},
-  {q:"TA 周末更喜欢哪种安排？", opts:["宅家看剧","出门逛街","去郊外走走","和朋友聚会"]},
-  {q:"TA 心中最理想的旅行地是？", opts:["海边","山里","古城","异国"]},
-  {q:"TA 最看重你身上的什么？", opts:["幽默感","体贴","上进心","忠诚"]},
+// 关系选项（第 1 题固定）
+var RELATION_Q = {q:"我们是什么关系？", opts:["恋人","朋友","家人","陌生人"]};
+
+// ===== 分类题库 =====
+// 恋人题库（偏暧昧）
+var LOVER_POOL = [
+  {q:"TA 觉得恋爱中最重要的是什么？", opts:["信任","陪伴","沟通","新鲜感"]},
+  {q:"TA 最喜欢什么样的拥抱？", opts:["背后抱","面对面","熊抱","搭肩"]},
+  {q:"TA 最想收到的甜言蜜语是？", opts:["我爱你","我想你","有我在","早点睡"]},
+  {q:"TA 理想中的约会是什么样的？", opts:["浪漫晚餐","看电影","散步","在家腻着"]},
+  {q:"TA 最喜欢你身上的哪个地方？", opts:["眼睛","笑容","声音","手"]},
+  {q:"TA 觉得最浪漫的瞬间是？", opts:["初次见面","表白那天","某个拥抱","每天"]},
+  {q:"TA 喜欢撒娇吗？", opts:["超喜欢","偶尔","从不","只对你"]},
+  {q:"TA 最想和你一起去哪旅行？", opts:["海边","雪山","古镇","异国"]},
+  {q:"TA 吵架后希望你怎么哄？", opts:["抱抱","认错","送礼物","亲亲"]},
+  {q:"TA 最喜欢你叫她什么？", opts:["宝贝","昵称","名字","都行"]},
+  {q:"TA 觉得你们谁更粘人？", opts:["她","你","互相","都不粘"]},
+  {q:"TA 最想收到的礼物是？", opts:["花","首饰","手写信","惊喜"]},
+  {q:"TA 喜欢和你牵手吗？", opts:["超喜欢","偶尔","害羞","不喜欢"]},
+  {q:"TA 觉得最幸福的一刻是？", opts:["醒来看到你","一起吃饭","收到消息","被拥抱"]},
+  {q:"TA 想什么时候结婚？", opts:["25 岁前","30 岁前","顺其自然","不结婚"]},
+  {q:"TA 喜欢和你视频吗？", opts:["超喜欢","偶尔","不太喜欢","只语音"]},
+  {q:"TA 最想一起完成的愿望？", opts:["看海","看演唱会","一起做饭","一起变老"]},
+  {q:"TA 喜欢你身上的味道吗？", opts:["超喜欢","还行","没注意","都喜欢"]},
+  {q:"TA 最想收到的信息是？", opts:["早安晚安","想你了","在干嘛","小惊喜"]},
+  {q:"TA 觉得最好的爱情是？", opts:["双向奔赴","细水长流","轰轰烈烈","陪伴"]},
+  {q:"TA 喜欢什么样的亲密接触？", opts:["拥抱","牵手","摸头","靠肩"]},
+  {q:"TA 最期待和你的纪念日吗？", opts:["超期待","一般","会准备礼物","忘了"]},
+  {q:"TA 觉得你们有夫妻相吗？", opts:["有","没有","别人说像","没注意"]},
+  {q:"TA 喜欢和你一起睡吗？", opts:["超喜欢","习惯","看心情","不习惯"]},
+  {q:"TA 最喜欢你的哪种眼神？", opts:["深情","宠溺","坏笑","温柔"]},
+  {q:"TA 喜欢惊喜吗？", opts:["超喜欢","一般","不喜欢","看是什么惊喜"]},
+  {q:"TA 觉得浪漫是什么？", opts:["仪式感","小细节","陪伴","心动瞬间"]},
+  {q:"TA 最想听你说的话？", opts:["我爱你","嫁给我","我养你","辛苦了"]},
+  {q:"TA 喜欢和你穿情侣装吗？", opts:["超喜欢","还行","害羞","不喜欢"]},
+  {q:"TA 最想被宠的时刻？", opts:["生病时","委屈时","随时随地","纪念日"]},
+  {q:"TA 觉得恋爱要保持新鲜感吗？", opts:["要","顺其自然","一起经营","不需要"]},
+  {q:"TA 喜欢你在公开场合抱她吗？", opts:["超喜欢","偶尔","害羞","不喜欢"]},
+  {q:"TA 最想一起看的电影？", opts:["爱情片","恐怖片","喜剧片","都行"]},
+  {q:"TA 喜欢接吻吗？", opts:["超喜欢","偶尔","害羞","不主动"]},
+  {q:"TA 最想和你养的宠物？", opts:["猫","狗","仓鼠","不养"]},
+  {q:"TA 觉得你的情话水平？", opts:["满分","还行","木头","偶尔惊喜"]},
+  {q:"TA 最想被你记住的日子？", opts:["生日","纪念日","第一次见面","所有"]},
+  {q:"TA 喜欢和你在家做什么？", opts:["做饭","看电影","打游戏","腻在一起"]},
+  {q:"TA 最想收到的生日礼物？", opts:["你","首饰","旅行","惊喜"]},
+  {q:"TA 觉得你们谁先心动？", opts:["她","你","同时","不知道"]},
+  {q:"TA 喜欢什么香味的香水？", opts:["花香","果香","木质","不用香水"]},
+  {q:"TA 最想一起去的地方？", opts:["迪士尼","海边","看雪","哪里都行"]},
+  {q:"TA 喜欢听你讲情话吗？", opts:["超喜欢","偶尔","害羞","一般"]},
+  {q:"TA 觉得爱是什么？", opts:["陪伴","理解","心动","习惯"]},
+  {q:"TA 最想和你做的浪漫小事？", opts:["看日出","看星星","散步","拍照"]},
+  {q:"TA 喜欢你的温柔还是霸道？", opts:["温柔","霸道","都要","看情况"]},
+  {q:"TA 最想对你说的话？", opts:["我爱你","谢谢你","对不起","辛苦了"]},
+  {q:"TA 觉得你们会白头偕老吗？", opts:["一定会","希望会","顺其自然","没想过"]},
+  {q:"TA 喜欢被你抱着睡吗？", opts:["超喜欢","习惯","偶尔","不喜欢"]},
+  {q:"TA 最想一起过的节？", opts:["情人节","七夕","生日","每天"]}
+];
+
+// 朋友题库（偏日常）
+var FRIEND_POOL = [
+  {q:"TA 周末更喜欢哪种安排？", opts:["宅家","逛街","郊游","聚会"]},
+  {q:"TA 最喜欢吃什么？", opts:["火锅","烧烤","日料","家常菜"]},
+  {q:"TA 生气的时候会怎么做？", opts:["沉默","吐槽","冷战","转移话题"]},
+  {q:"TA 最想去的旅行地是？", opts:["海边","山里","古城","国外"]},
   {q:"TA 最喜欢的颜色是？", opts:["蓝色","粉色","黑色","白色"]},
-  {q:"TA 最喜欢吃什么口味？", opts:["甜","辣","酸","咸"]},
-  {q:"TA 生气的时候会怎么做？", opts:["沉默不语","直接说出来","冷战","转移话题"]},
-  {q:"TA 觉得最浪漫的事是？", opts:["一起看日落","手写情书","突然的惊喜","平淡的陪伴"]},
-  {q:"TA 最想收到的礼物是？", opts:["花","首饰","电子产品","用心的小礼物"]},
-  {q:"TA 熬夜一般是因为？", opts:["刷手机","追剧","加班/学习","失眠"]},
-  {q:"TA 最怕什么？", opts:["黑暗","虫子","失去你","孤独"]},
-  {q:"TA 的梦想是？", opts:["环游世界","财务自由","安稳的生活","做喜欢的事"]},
+  {q:"TA 熬夜一般是因为？", opts:["刷手机","追剧","加班","失眠"]},
+  {q:"TA 最怕什么？", opts:["黑暗","虫子","孤独","没钱"]},
+  {q:"TA 的梦想是？", opts:["环游世界","财务自由","安稳生活","做喜欢的事"]},
   {q:"TA 最喜欢哪个季节？", opts:["春","夏","秋","冬"]},
   {q:"TA 更喜欢猫还是狗？", opts:["猫","狗","都喜欢","都不喜欢"]},
   {q:"TA 最拿手的菜是？", opts:["番茄炒蛋","蛋炒饭","不会做饭","很多都会"]},
-  {q:"TA 第一次约会最想去哪？", opts:["电影院","餐厅","游乐园","散步"]},
-  {q:"TA 最能接受的迟到时间是？", opts:["5 分钟内","15 分钟","半小时","随便等"]},
-  {q:"TA 喜欢什么样的天气？", opts:["晴天","雨天","下雪","阴天"]},
-  {q:"TA 最常听的音乐类型？", opts:["流行","民谣","摇滚","纯音乐"]},
-  {q:"TA 手机里最多的 App 是？", opts:["社交","购物","游戏","学习"]},
-  {q:"TA 更喜欢线上聊还是见面聊？", opts:["见面","线上","都喜欢","看心情"]},
-  {q:"TA 难过的时候最想听什么？", opts:["安慰的话","笑话","安静陪着","说爱你"]},
-  {q:"TA 最受不了你什么？", opts:["不回消息","说话不算数","爱生气","太粘人"]},
-  {q:"TA 的理想身高差是？", opts:["10cm","15cm","20cm","无所谓"]},
-  {q:"TA 喜欢什么类型的电影？", opts:["爱情","喜剧","悬疑","动作"]},
+  {q:"TA 喜欢什么天气？", opts:["晴天","雨天","下雪","阴天"]},
+  {q:"TA 最常听的音乐？", opts:["流行","民谣","摇滚","纯音乐"]},
+  {q:"TA 手机里最多的 App？", opts:["社交","购物","游戏","学习"]},
+  {q:"TA 难过时最想听什么？", opts:["安慰","笑话","安静陪着","加油"]},
+  {q:"TA 喜欢什么电影？", opts:["爱情","喜剧","悬疑","动作"]},
   {q:"TA 早餐习惯吃什么？", opts:["不吃","豆浆油条","面包牛奶","看心情"]},
-  {q:"TA 的购物车里最多是？", opts:["衣服","零食","化妆品","电子产品"]},
-  {q:"TA 最想去的国家是？", opts:["日本","法国","冰岛","中国各地"]},
-  {q:"TA 喜欢惊喜吗？", opts:["超喜欢","一般","不喜欢","看是什么惊喜"]},
-  {q:"TA 觉得恋爱中最重要的是？", opts:["信任","陪伴","沟通","新鲜感"]},
-  {q:"TA 心情好的时候会？", opts:["哼歌","话变多","笑个不停","吃好吃的"]},
+  {q:"TA 购物车里最多是？", opts:["衣服","零食","化妆品","电子产品"]},
+  {q:"TA 心情好时会？", opts:["哼歌","话变多","笑","吃好吃的"]},
   {q:"TA 最喜欢喝的饮料？", opts:["奶茶","咖啡","果汁","白水"]},
-  {q:"TA 平时几点睡觉？", opts:["10 点前","12 点左右","凌晨","不规律"]},
+  {q:"TA 平时几点睡觉？", opts:["10 点前","12 点","凌晨","不规律"]},
   {q:"TA 更喜欢宅家还是出门？", opts:["宅家","出门","看跟谁","看心情"]},
   {q:"TA 最引以为傲的是？", opts:["长相","能力","性格","人缘"]},
-  {q:"TA 约会时最讨厌什么？", opts:["玩手机","迟到","心不在焉","AA 算太清"]},
   {q:"TA 最喜欢什么花？", opts:["玫瑰","向日葵","百合","满天星"]},
-  {q:"TA 的记忆中最难忘的是？", opts:["第一次见面","某次旅行","一个拥抱","某句话"]},
   {q:"TA 吃火锅必点什么？", opts:["毛肚","牛肉","虾滑","蔬菜"]},
   {q:"TA 喜欢拍照还是被拍？", opts:["拍照","被拍","都喜欢","都不喜欢"]},
-  {q:"TA 觉得你最大的优点是？", opts:["长得好看","性格好","有才华","对我好"]},
-  {q:"TA 理想的约会频率？", opts:["天天见","一周两三次","一周一次","看情况"]},
-  {q:"TA 最喜欢看的综艺？", opts:["恋爱综艺","搞笑综艺","音乐综艺","不怎么看"]},
-  {q:"TA 生病时会？", opts:["硬扛","吃药","让你陪着","撒娇"]},
+  {q:"TA 最喜欢看的综艺？", opts:["恋爱","搞笑","音乐","不怎么看"]},
+  {q:"TA 生病时会？", opts:["硬扛","吃药","休息","找医生"]},
   {q:"TA 最想改掉的坏习惯？", opts:["熬夜","拖延","乱花钱","脾气"]},
-  {q:"TA 喜欢你叫他什么？", opts:["宝贝","名字","昵称","都行"]},
-  {q:"TA 觉得最舒服的相处是？", opts:["无话不谈","各做各的","一起做事","腻在一起"]},
-  {q:"TA 心情烦躁时想做什么？", opts:["一个人静静","找人倾诉","运动","吃吃吃"]},
+  {q:"TA 心情烦躁时想做什么？", opts:["静静","倾诉","运动","吃吃吃"]},
   {q:"TA 最喜欢的水果？", opts:["草莓","西瓜","芒果","葡萄"]},
-  {q:"TA 最在意的节日是？", opts:["生日","情人节","纪念日","都不在意"]},
   {q:"TA 喜欢养宠物吗？", opts:["超喜欢","还行","怕麻烦","过敏"]},
-  {q:"TA 对你撒谎时的表现？", opts:["眼神躲闪","话变多","摸鼻子","看不出来"]},
-  {q:"TA 最想和你一起完成的事？", opts:["看海","看演唱会","一起做饭","一起变老"]},
-  {q:"TA 喜欢热闹还是安静？", opts:["热闹","安静","看场合","看你"]},
   {q:"TA 的消费观是？", opts:["及时行乐","精打细算","该花就花","存钱狂魔"]},
-  {q:"TA 喜欢什么样的约会穿搭？", opts:["休闲","正式","可爱","看心情"]},
-  {q:"TA 生气时怎么哄最有效？", opts:["认错","送礼物","抱抱","让她冷静"]},
   {q:"TA 最常做的运动？", opts:["不运动","跑步","瑜伽","球类"]},
-  {q:"TA 喜欢什么香味的香水？", opts:["花香","果香","木质","不用香水"]},
-  {q:"TA 觉得最幸福的一刻是？", opts:["醒来看到你","一起吃饭","收到消息","被拥抱"]},
-  {q:"TA 吵架后会主动和好吗？", opts:["会","等你哄","看谁错","从不"]},
-  {q:"TA 最喜欢什么样的拥抱？", opts:["背后抱","面对面","熊抱","搭肩"]},
   {q:"TA 的口头禅是？", opts:["随便","都行","真的假的","哈哈哈"]},
-  {q:"TA 喜欢发朋友圈吗？", opts:["经常","偶尔","不发","只发你"]},
+  {q:"TA 喜欢发朋友圈吗？", opts:["经常","偶尔","不发","只发风景"]},
   {q:"TA 最害怕的动物？", opts:["蛇","蜘蛛","老鼠","都不怕"]},
   {q:"TA 理想的生活状态？", opts:["两人一屋","环游世界","事业有成","平淡幸福"]},
-  {q:"TA 喜欢什么类型的男生/女生？", opts:["温柔型","霸道型","幽默型","成熟型"]},
   {q:"TA 的作息规律吗？", opts:["很规律","完全混乱","看情况","夜猫子"]},
-  {q:"TA 最喜欢你做的哪件事？", opts:["做饭","讲笑话","记细节","粘着她"]},
-  {q:"TA 心情好会跟你分享吗？", opts:["第一时间","偶尔","很少","从不"]},
-  {q:"TA 最喜欢的小动物？", opts:["猫","狗","兔子","仓鼠"]},
   {q:"TA 喜欢海边还是山里？", opts:["海边","山里","都喜欢","都不喜欢"]},
   {q:"TA 最想学的技能？", opts:["做饭","弹琴","画画","语言"]},
-  {q:"TA 喜欢惊喜礼物还是实用礼物？", opts:["惊喜","实用","都行","亲手做的"]},
+  {q:"TA 喜欢惊喜还是实用礼物？", opts:["惊喜","实用","都行","亲手做的"]},
   {q:"TA 睡姿是什么样？", opts:["仰睡","侧睡","趴睡","滚来滚去"]},
-  {q:"TA 最常说的甜言蜜语？", opts:["爱你","想你","亲亲","不说"]},
   {q:"TA 喜欢看日出还是日落？", opts:["日出","日落","都爱","都起不来"]},
   {q:"TA 最喜欢哪家奶茶？", opts:["一点点","喜茶","蜜雪冰城","不喝奶茶"]},
-  {q:"TA 约会迟到你会？", opts:["耐心等","催一下","生气","无所谓"]},
-  {q:"TA 最想收到的信息是？", opts:["早安晚安","在干嘛","想你了","转账"]},
-  {q:"TA 喜欢什么类型的游戏？", opts:["王者/吃鸡","休闲小游戏","不玩游戏","看别人玩"]},
-  {q:"TA 觉得你懂她吗？", opts:["很懂","还行","不太懂","完全不懂"]},
-  {q:"TA 最喜欢你身上的味道？", opts:["洗衣液味","香水味","阳光味","汗味也喜欢"]},
-  {q:"TA 生气会持续多久？", opts:["几分钟","几小时","一天","看情况"]},
-  {q:"TA 喜欢拍照发给你吗？", opts:["经常","偶尔","很少","从不"]},
-  {q:"TA 最想去的演唱会？", opts:["周杰伦","五月天","林俊杰","不追星"]},
-  {q:"TA 喜欢什么类型的电视剧？", opts:["甜宠剧","悬疑剧","都市剧","古装剧"]},
-  {q:"TA 觉得你们的未来会？", opts:["结婚","一直恋爱","顺其自然","没想过"]},
-  {q:"TA 最喜欢你摸她哪里？", opts:["头","脸","手","腰"]},
-  {q:"TA 无聊时会？", opts:["找你聊天","刷视频","睡觉","逛街"]},
-  {q:"TA 的起床气大吗？", opts:["很大","没有","看你","看心情"]},
-  {q:"TA 最喜欢你夸她什么？", opts:["好看","可爱","聪明","性格好"]},
-  {q:"TA 吃东西快吗？", opts:["很快","很慢","正常","看你吃"]},
+  {q:"TA 喜欢什么游戏？", opts:["王者/吃鸡","休闲","不玩","看别人玩"]},
+  {q:"TA 无聊时会？", opts:["聊天","刷视频","睡觉","逛街"]},
+  {q:"TA 起床气大吗？", opts:["很大","没有","看心情","看谁叫"]},
+  {q:"TA 吃东西快吗？", opts:["很快","很慢","正常","看吃什么"]},
   {q:"TA 最讨厌的食物？", opts:["香菜","苦瓜","榴莲","不挑食"]},
-  {q:"TA 喜欢攒钱还是花钱？", opts:["攒钱","花钱","一半一半","为我花钱"]},
-  {q:"TA 最想和你养的宠物？", opts:["猫","狗","仓鼠","不养"]},
-  {q:"TA 心情好会哼歌吗？", opts:["经常","偶尔","从不","只在我面前"]},
-  {q:"TA 最喜欢的天气和你约会？", opts:["晴天","阴天","雨天","下雪天"]},
-  {q:"TA 觉得爱是什么？", opts:["陪伴","理解","心动","习惯"]},
-  {q:"TA 最想对你说的话？", opts:["谢谢你","我爱你","对不起","辛苦了"]},
-  {q:"TA 喜欢和你在哪里待着？", opts:["家里","外面","哪里都行","你的怀里"]},
-  {q:"TA 最期待的一天？", opts:["周末","纪念日","每天","见到你的那天"]},
-  {q:"TA 喜欢什么样的人？", opts:["你这样的","幽默的","温柔的","有安全感的"]},
+  {q:"TA 喜欢攒钱还是花钱？", opts:["攒钱","花钱","一半一半","看情况"]},
   {q:"TA 会做饭吗？", opts:["很会","会一点","不会","只会煮泡面"]},
-  {q:"TA 最喜欢和你做什么？", opts:["吃饭","看电影","散步","什么都不做"]},
-  {q:"TA 觉得你们谁先主动？", opts:["她","你","互相","都害羞"]},
-  {q:"TA 最怕你什么？", opts:["生气","离开","骗她","不理她"]},
-  {q:"TA 喜欢撒娇吗？", opts:["超喜欢","偶尔","从不","只对你"]},
-  {q:"TA 最喜欢的表白方式？", opts:["当面说","发消息","写信","惊喜"]},
-  {q:"TA 觉得最浪漫的瞬间？", opts:["初次见面","表白那天","某个拥抱","每天"]},
-  {q:"TA 想什么时候结婚？", opts:["25 岁前","30 岁前","顺其自然","不结婚"]},
-  {q:"TA 喜欢听你讲什么？", opts:["情话","八卦","段子","未来"]},
-  {q:"TA 最想收到的花？", opts:["玫瑰","向日葵","满天星","郁金香"]},
-  {q:"TA 喜欢和你视频吗？", opts:["超喜欢","偶尔","不太喜欢","只语音"]},
-  {q:"TA 觉得你哪点最吸引她？", opts:["眼睛","笑容","性格","全部"]},
-  {q:"TA 最常逛的商场？", opts:["万达","万象城","淘宝","不逛"]},
-  {q:"TA 喜欢和你穿情侣装吗？", opts:["超喜欢","还行","害羞","不喜欢"]},
-  {q:"TA 觉得你们默契吗？", opts:["超级默契","一般","偶尔默契","完全没有"]},
-  {q:"TA 最想去的城市？", opts:["上海","成都","厦门","大理"]},
-  {q:"TA 心情好的表现？", opts:["话多","唱歌","粘人","傻笑"]},
-  {q:"TA 喜欢运动吗？", opts:["超喜欢","一般","讨厌","只喜欢看"]},
-  {q:"TA 最在意身材吗？", opts:["很在意","一般","不在意","嘴上说说"]},
-  {q:"TA 喜欢喝酒吗？", opts:["喜欢","偶尔","不喝","只喝一点"]},
-  {q:"TA 最想改掉你的毛病？", opts:["熬夜","打游戏","乱花钱","没毛病"]},
-  {q:"TA 觉得最幸福的瞬间？", opts:["在一起","被照顾","被理解","被偏爱"]},
-  {q:"TA 最想去的海边？", opts:["三亚","厦门","青岛","东南亚"]},
-  {q:"TA 喜欢和你牵手吗？", opts:["超喜欢","偶尔","害羞","不喜欢"]},
-  {q:"TA 最常做的噩梦？", opts:["失去你","考试","掉牙","不做噩梦"]},
-  {q:"TA 觉得你们有夫妻相吗？", opts:["有","没有","别人说像","没注意"]},
-  {q:"TA 最喜欢吃的水果拼盘？", opts:["草莓","芒果","西瓜","都爱"]},
-  {q:"TA 想和你去的地方？", opts:["迪士尼","海边","看雪","哪里都行"]},
-  {q:"TA 最在意你的消息回复速度？", opts:["秒回","十分钟内","无所谓","看情况"]},
-  {q:"TA 喜欢冬天吗？", opts:["喜欢","讨厌","喜欢下雪","喜欢暖冬"]},
-  {q:"TA 觉得最好的爱情？", opts:["双向奔赴","细水长流","轰轰烈烈","陪伴"]},
-  {q:"TA 最想一起看的电影？", opts:["爱情片","恐怖片","喜剧片","都行"]},
-  {q:"TA 喜欢和你分享日常吗？", opts:["每天分享","偶尔","很少","从不"]},
-  {q:"TA 最想收到的道歉方式？", opts:["当面道歉","写信","送礼物","抱抱"]},
-  {q:"TA 觉得幸福需要什么？", opts:["爱","钱","陪伴","健康"]},
-  {q:"TA 最喜欢听的情歌？", opts:["甜蜜的","伤感的","摇滚的","都行"]},
-  {q:"TA 最想和你做的事清单？", opts:["旅行","做饭","看演唱会","一起变老"]},
-  {q:"TA 喜欢你的长发还是短发？", opts:["长发","短发","都好看","看脸"]},
-  {q:"TA 最常回忆的事？", opts:["第一次见面","第一次牵手","一起旅行","日常小事"]},
-  {q:"TA 觉得你最帅/美的瞬间？", opts:["笑的时候","认真的时候","睡觉","什么时候都"]},
-  {q:"TA 想养什么宠物？", opts:["布偶猫","金毛","柯基","不养"]},
-  {q:"TA 喜欢住高楼还是小院？", opts:["高楼","小院","海边房","和你一起"]},
-  {q:"TA 最想一起过的节？", opts:["情人节","七夕","生日","每天"]},
-  {q:"TA 喜欢惊喜还是仪式感？", opts:["惊喜","仪式感","都要","平平淡淡"]},
-  {q:"TA 觉得多久见一次合适？", opts:["天天","隔天","一周","看距离"]},
-  {q:"TA 最想吃你做的菜？", opts:["红烧肉","糖醋排骨","番茄炒蛋","都行"]},
-  {q:"TA 喜欢你的声音吗？", opts:["超喜欢","还行","喜欢听你唱歌","喜欢听你说话"]},
-  {q:"TA 最想去的古镇？", opts:["乌镇","丽江","凤凰","平遥"]},
-  {q:"TA 喜欢和你在家做什么？", opts:["做饭","看电影","打游戏","躺着"]},
-  {q:"TA 觉得你的缺点？", opts:["没有","太直男/女","爱玩游戏","太忙"]},
-  {q:"TA 最想对你说谢谢的事？", opts:["陪伴","包容","理解","爱你"]},
-  {q:"TA 喜欢什么发型？", opts:["黑长直","短发","卷发","马尾"]},
-  {q:"TA 最想一起看的海？", opts:["南海","东海","地中海","无所谓"]},
-  {q:"TA 觉得你们会吵架吗？", opts:["偶尔","经常","从不","小事拌嘴"]},
-  {q:"TA 喜欢吃什么早餐？", opts:["包子","面包","粥","看你"]},
   {q:"TA 最想要的超能力？", opts:["读心","瞬移","隐身","变有钱"]},
-  {q:"TA 喜欢下雨天吗？", opts:["喜欢","讨厌","喜欢一起躲雨","喜欢听雨"]},
-  {q:"TA 觉得你最吸引人的？", opts:["笑容","眼睛","性格","声音"]},
-  {q:"TA 最想一起看的演出？", opts:["演唱会","话剧","音乐节","都行"]},
+  {q:"TA 喜欢下雨天吗？", opts:["喜欢","讨厌","喜欢听雨","看心情"]},
   {q:"TA 喜欢暖色还是冷色？", opts:["暖色","冷色","看心情","都喜欢"]},
-  {q:"TA 觉得恋爱要保持新鲜感吗？", opts:["要","顺其自然","不需要","一起经营"]},
-  {q:"TA 最想一起拍的照片？", opts:["情侣照","日常照","旅行照","都想要"]},
-  {q:"TA 喜欢和你聊天到几点？", opts:["半夜","一两点","通宵","看困不困"]},
-  {q:"TA 最想收到的生日礼物？", opts:["你","首饰","旅行","惊喜"]},
-  {q:"TA 觉得你浪漫吗？", opts:["很浪漫","偶尔","木头","在进步"]},
-  {q:"TA 最喜欢你的哪句话？", opts:["我爱你","我陪你","有我在","早点睡"]},
-  {q:"TA 想和你一起变老吗？", opts:["想","顺其自然","没想过","当然想"]}
+  {q:"TA 最想去的城市？", opts:["上海","成都","厦门","大理"]},
+  {q:"TA 喜欢运动吗？", opts:["超喜欢","一般","讨厌","只喜欢看"]},
+  {q:"TA 喜欢喝酒吗？", opts:["喜欢","偶尔","不喝","只喝一点"]},
+  {q:"TA 喜欢冬天吗？", opts:["喜欢","讨厌","喜欢下雪","喜欢暖冬"]},
+  {q:"TA 觉得幸福需要什么？", opts:["爱","钱","陪伴","健康"]}
 ];
 
-// 关系选项（第 1 题固定）
-var RELATION_Q = {q:"我们是什么关系？", opts:["恋人","朋友","家人","陌生人"]};
+// 家人题库（偏亲情）
+var FAMILY_POOL = [
+  {q:"TA 在家最喜欢做什么？", opts:["看电视","做饭","打扫","陪家人聊天"]},
+  {q:"TA 最牵挂家里的谁？", opts:["爸妈","爷爷奶奶","兄弟姐妹","全家"]},
+  {q:"TA 小时候最难忘的事？", opts:["全家出游","过年团圆","某个生日","日常小事"]},
+  {q:"TA 最想给家人什么？", opts:["陪伴","更好的生活","健康","快乐"]},
+  {q:"TA 多久给家里打一次电话？", opts:["每天","每周","每月","很少"]},
+  {q:"TA 最怀念家里的什么？", opts:["妈妈的菜","老房子","童年","家人围坐"]},
+  {q:"TA 家里谁最宠 TA？", opts:["爸爸","妈妈","爷爷奶奶","全家都宠"]},
+  {q:"TA 过年最期待什么？", opts:["团圆饭","红包","看春晚","走亲戚"]},
+  {q:"TA 最想带家人去哪？", opts:["旅行","吃大餐","回老家","哪都行"]},
+  {q:"TA 在家里的角色是？", opts:["被照顾的","照顾人的","开心果","小透明"]},
+  {q:"TA 最常和家人一起做的事？", opts:["吃饭","聊天","看电视","逛街"]},
+  {q:"TA 最想对家人说的话？", opts:["谢谢","我爱你","辛苦了","多保重"]},
+  {q:"TA 家人的生日都记得吗？", opts:["都记得","记得几个","记不住","靠提醒"]},
+  {q:"TA 最喜欢家里的哪个角落？", opts:["沙发","厨房","自己的房间","阳台"]},
+  {q:"TA 生病时最想谁照顾？", opts:["妈妈","爸爸","家人","自己扛"]},
+  {q:"TA 小时候的梦想是？", opts:["当医生","当老师","当科学家","忘了"]},
+  {q:"TA 觉得家的意义是？", opts:["港湾","责任","牵挂","温暖"]},
+  {q:"TA 最珍惜的传家宝/老物件？", opts:["老照片","首饰","家具","没有"]},
+  {q:"TA 喜欢全家福吗？", opts:["超喜欢","一般","没拍过","想拍"]},
+  {q:"TA 对家人的耐心如何？", opts:["超有耐心","一般","没耐心","在改"]},
+  {q:"TA 最想为父母做什么？", opts:["买房","旅游","陪伴","还债"]},
+  {q:"TA 和家人视频吗？", opts:["经常","偶尔","很少","只打电话"]},
+  {q:"TA 家传的手艺/拿手菜？", opts:["妈妈的味道","爸爸的菜","自己的","没有"]},
+  {q:"TA 最敬重的家人是？", opts:["爸爸","妈妈","祖辈","兄姐"]},
+  {q:"TA 觉得亲情最重要的？", opts:["包容","理解","陪伴","支持"]},
+  {q:"TA 回家第一件事？", opts:["喊爸妈","找吃的","躺沙发","看家人"]},
+  {q:"TA 最怕家人什么？", opts:["生病","担心","唠叨","生气"]},
+  {q:"TA 和家人吵架后？", opts:["主动和好","冷战","等对方","不说话"]},
+  {q:"TA 最想让家人放心的？", opts:["工作","身体","感情","生活"]},
+  {q:"TA 对家的期待是？", opts:["温馨","热闹","安静","和睦"]},
+  {q:"TA 最想和家人一起看的节目？", opts:["春晚","电视剧","新闻","综艺"]},
+  {q:"TA 家里谁做饭最好吃？", opts:["妈妈","爸爸","奶奶","自己"]},
+  {q:"TA 最想念的家乡味？", opts:["妈妈做的菜","小吃","特产","都怀念"]},
+  {q:"TA 觉得孝顺是什么？", opts:["陪伴","听话","赚钱","关心"]},
+  {q:"TA 最想给家人的惊喜？", opts:["礼物","旅行","红包","回家"]},
+  {q:"TA 家人的口头禅？", opts:["吃饭了吗","早点睡","多穿点","别太累"]},
+  {q:"TA 最喜欢和谁倾诉？", opts:["妈妈","爸爸","兄弟姐妹","家人"]},
+  {q:"TA 觉得家人懂 TA 吗？", opts:["很懂","一般","不太懂","在努力"]},
+  {q:"TA 最温暖的记忆？", opts:["妈妈的怀抱","爸爸的肩膀","一家人吃饭","童年"]},
+  {q:"TA 想带家人去哪吃饭？", opts:["家常菜馆","火锅店","海鲜","西餐"]},
+  {q:"TA 对家庭的责任感？", opts:["很强","一般","在成长","说不清"]},
+  {q:"TA 最想让家人开心的事？", opts:["成家","立业","健康","陪伴"]},
+  {q:"TA 喜欢和长辈聊天吗？", opts:["喜欢","一般","不会聊","在学"]},
+  {q:"TA 家过年的传统？", opts:["包饺子","年夜饭","守岁","拜年"]},
+  {q:"TA 最想感谢家人的？", opts:["养育之恩","包容","支持","爱"]},
+  {q:"TA 觉得家的味道是？", opts:["饭菜香","烟火气","温暖","团圆"]},
+  {q:"TA 最想和家人一起完成的事？", opts:["旅行","拍全家福","吃团圆饭","聊天"]},
+  {q:"TA 对家人的思念？", opts:["天天想","偶尔","回家才想","嘴上不说"]},
+  {q:"TA 最想为家添置的？", opts:["新家电","新家具","大房子","温馨布置"]},
+  {q:"TA 喜欢家里热闹还是安静？", opts:["热闹","安静","看心情","都喜欢"]}
+];
+
+// 陌生人题库（通用中性）
+var STRANGER_POOL = FRIEND_POOL;
 
 // 当前题目序列
 var questions = [RELATION_Q];
@@ -530,13 +535,20 @@ function shuffle(arr){
   return a;
 }
 
-// 从 100 题库随机抽 9 题
-(function buildQuestions(){
-  var shuffled = shuffle(POOL);
+// 根据第 1 题的关系，从对应题库抽 9 题
+function buildQuestionsByRelation(rel){
+  var pool;
+  if(rel === 0) pool = LOVER_POOL;      // 恋人：暧昧
+  else if(rel === 1) pool = FRIEND_POOL; // 朋友：日常
+  else if(rel === 2) pool = FAMILY_POOL; // 家人：亲情
+  else pool = STRANGER_POOL;             // 陌生人：通用
+  var shuffled = shuffle(pool);
+  var picked = [];
   for(var i=0;i<9;i++){
-    questions.push(shuffled[i]);
+    picked.push(shuffled[i % shuffled.length]);
   }
-})();
+  return picked;
+}
 
 function renderQ(){
   var q = questions[qi];
@@ -564,10 +576,27 @@ function pick(el,i){
   el.classList.add('picked');
   answers[qi] = i;
   document.getElementById('qnext').classList.add('show');
+  // 点击音效 + 波纹特效
+  playTap();
+  spawnRipple(el);
   // 小爱心特效
   if(Math.random() > 0.4) spawnHearts(1);
 }
+// 点击波纹
+function spawnRipple(el){
+  var r = document.createElement('span');
+  r.className = 'ripple';
+  r.style.width = '50px'; r.style.height = '50px';
+  r.style.left = '50%'; r.style.top = '50%';
+  r.style.marginLeft = '-25px'; r.style.marginTop = '-25px';
+  el.appendChild(r);
+  setTimeout(function(){ r.remove(); }, 600);
+}
 function nextQ(){
+  // 第一题答完后，根据关系动态生成后 9 题
+  if(qi === 0){
+    questions = questions.concat(buildQuestionsByRelation(answers[0]));
+  }
   qi++;
   if(qi >= questions.length){
     showStage('stage-gen');
@@ -594,8 +623,26 @@ function send(payload){
 }
 function togglePw(id, btn){
   var inp = document.getElementById(id);
-  if(inp.type === 'password'){ inp.type = 'text'; btn.textContent = '🙈'; }
-  else { inp.type = 'password'; btn.textContent = '👁'; }
+  var eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>';
+  if(inp.type === 'password'){ inp.type = 'text'; btn.innerHTML = eyeClosed; }
+  else { inp.type = 'password'; btn.innerHTML = eyeOpen; }
+}
+// 音效
+var _ac = null;
+function playTap(){
+  try{
+    if(!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(_ac.state === 'suspended') _ac.resume();
+    var o = _ac.createOscillator(), g = _ac.createGain();
+    o.connect(g); g.connect(_ac.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880, _ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1320, _ac.currentTime + 0.06);
+    g.gain.setValueAtTime(0.22, _ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, _ac.currentTime + 0.18);
+    o.start(_ac.currentTime); o.stop(_ac.currentTime + 0.2);
+  }catch(e){}
 }
 
 // ===== 特效 =====
@@ -765,7 +812,6 @@ function showScore(platform){
 }
 
 function shareResult(){
-  // 复制到剪贴板，引导分享
   var text = '💘 默契大挑战：我们的默契度是 '+document.getElementById('scoreNum').textContent+' 分！你敢来测测吗？';
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){
